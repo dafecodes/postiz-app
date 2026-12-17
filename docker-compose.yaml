@@ -222,8 +222,9 @@ services:
       - TEMPORAL_NAMESPACE=default
     networks:
       - temporal-network
-    volumes:
-      - ./dynamicconfig:/etc/temporal/config/dynamicconfig
+    configs:
+      - source: temporal-dynamic-config
+        target: /etc/temporal/config/dynamicconfig/development-sql.yaml
     labels:
       kompose.volume.type: configMap
 
@@ -248,6 +249,19 @@ services:
       - TEMPORAL_CORS_ORIGINS=http://127.0.0.1:3000
     networks:
       - temporal-network
+
+# Inline copy of dynamicconfig/development-sql.yaml. A relative bind mount does
+# not resolve on Coolify (compose runs from its helper container), so Temporal
+# would start without its dynamic config file.
+configs:
+  temporal-dynamic-config:
+    content: |
+      limit.maxIDLength:
+        - value: 255
+          constraints: {}
+      system.forceSearchAttributesCacheRefreshOnRead:
+        - value: true
+          constraints: {}
 
 volumes:
   postgres-volume:
