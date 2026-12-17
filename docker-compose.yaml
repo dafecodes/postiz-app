@@ -228,9 +228,13 @@ services:
       - source: temporal-dynamic-config
         target: /etc/temporal/config/dynamicconfig/development-sql.yaml
     healthcheck:
-      test: ["CMD-SHELL", "tctl --address $$(hostname -i):7233 cluster health | grep -q SERVING"]
+      # Temporal binds to its container IP, and on Coolify the container has
+      # several (its own network plus the proxy's), so try each address.
+      test:
+        - CMD-SHELL
+        - 'for ip in $$(hostname -i); do timeout 3 tctl --address $$ip:7233 cluster health 2>/dev/null | grep -q SERVING && exit 0; done; exit 1'
       interval: 10s
-      timeout: 5s
+      timeout: 10s
       retries: 30
       start_period: 30s
     labels:
