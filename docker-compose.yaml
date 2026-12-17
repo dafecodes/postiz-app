@@ -222,6 +222,10 @@ services:
       - ES_SEEDS=temporal-elasticsearch
       - ES_VERSION=v7
       - TEMPORAL_NAMESPACE=default
+      # Coolify attaches an extra network, so the container has two IPs and
+      # Temporal would bind only to the first one, while other services resolve
+      # the name to the second. Listen on all of them.
+      - BIND_ON_IP=0.0.0.0
     networks:
       - temporal-network
     configs:
